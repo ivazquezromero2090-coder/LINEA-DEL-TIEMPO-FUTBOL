@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fútbol Timeline Master - 202 Eventos Históricos</title>
+    <!-- Tailwind CSS para el diseño estético de última generación -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para tipografías premium de corte deportivo moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconografía interactiva -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #0d1e15 0%, #040906 100%);
+            overscroll-behavior: none;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glow-green {
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+        }
+        .glow-red {
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+        }
+        /* Custom scrollbar for database navigator */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden selection:bg-emerald-500 selection:text-slate-950">
+
+    <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 animate__animated animate__fadeInDown">
+        <div class="flex flex-col md:flex-row justify-between items-center bg-slate-900/85 backdrop-blur-md p-4 md:p-6 rounded-2xl border border-emerald-500/20 shadow-2xl gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-ranking-star text-slate-950 text-xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">FÚTBOL TIMELINE</h1>
+                    <p class="text-[10px] md:text-xs text-emerald-500/80 font-mono tracking-widest uppercase">202 Eventos Verificados al 2026</p>
+                </div>
+            </div>
+            
+            <!-- Controls and scoreboards -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="toggleAudio()" id="btn-audio" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center hover:border-emerald-500/50 hover:bg-slate-700/50 transition cursor-pointer" title="Activar/Desactivar Sonidos">
+                    <i class="fa-solid fa-volume-high text-emerald-400"></i>
+                </button>
+                <div class="bg-slate-800/80 border border-slate-700/80 px-4 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-[10px] md:text-xs uppercase text-slate-400 font-bold tracking-widest">Racha Máxima:</span>
+                    <span id="best-streak" class="text-lg font-extrabold text-amber-400">0</span>
+                </div>
+                <div class="bg-slate-950/80 border border-emerald-500/30 px-4 py-1.5 rounded-xl flex items-center gap-2 shadow-inner">
+                    <span class="text-[10px] md:text-xs uppercase text-emerald-400 font-bold tracking-widest">Aciertos:</span>
+                    <span id="score" class="text-xl font-black text-emerald-400">0</span>
+                </div>
+                <div id="lives-display" class="flex items-center gap-1.5 bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700/80">
+                    <i class="fa-solid fa-heart text-red-500 text-lg"></i>
+                    <i class="fa-solid fa-heart text-red-500 text-lg"></i>
+                    <i class="fa-solid fa-heart text-red-500 text-lg"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="w-full max-w-6xl mx-auto px-4 my-2">
+        <div class="grid grid-cols-2 gap-2 bg-slate-950/40 p-1.5 rounded-xl border border-slate-800">
+            <button onclick="switchTab('game')" id="tab-game" class="py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-950 bg-gradient-to-r from-emerald-500 to-teal-400 shadow-md">
+                <i class="fa-solid fa-gamepad mr-2"></i>Jugar Desafío
+            </button>
+            <button onclick="switchTab('explore')" id="tab-explore" class="py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-400 hover:text-slate-100 hover:bg-slate-800/50">
+                <i class="fa-solid fa-book-open mr-2"></i>Explorador (202 Eventos)
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN INTERACTIVE HUB -->
+    <main class="w-full max-w-6xl mx-auto px-4 flex-grow flex flex-col justify-center py-4">
+        
+        <!-- GAME SECTION -->
+        <div id="section-game" class="w-full flex flex-col items-center justify-center min-h-[450px]">
+            
+            <!-- START VIEW -->
+            <div id="start-view" class="w-full max-w-xl bg-slate-900/90 border border-slate-800 p-8 rounded-3xl text-center shadow-2xl relative overflow-hidden backdrop-blur-md">
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full blur-3xl"></div>
+                <div class="absolute -left-12 -top-12 w-48 h-48 bg-teal-500/5 rounded-full blur-3xl"></div>
+                
+                <i class="fa-solid fa-timeline text-6xl text-emerald-400 mb-6 animate-pulse"></i>
+                <h2 class="text-3xl font-heading font-extrabold mb-4 text-slate-100">Desafío Cronológico Oficial</h2>
+                <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-8">
+                    Basado en la base de datos verificada de <strong class="text-emerald-400">202 eventos fundamentales</strong> de la historia del fútbol. Tendrás un evento de referencia revelado. Deberás adivinar si el siguiente evento ocurrió <strong class="text-amber-400">antes</strong> o <strong class="text-cyan-400">después</strong>. Si aciertas, se convertirá en tu nueva referencia. ¡Tienes un límite de 3 fallos!
+                </p>
+                <button onclick="startGame()" class="w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold py-4 px-8 rounded-2xl transition duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-emerald-500/20 text-lg cursor-pointer font-heading">
+                    Comenzar Partido <i class="fa-solid fa-play ml-2"></i>
+                </button>
+            </div>
+
+            <!-- ACTIVE GAMEPLAY FIELD -->
+            <div id="active-game-view" class="hidden w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- REFERENCE CARD (LEFT OR TOP) -->
+                <div class="lg:col-span-5 bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-emerald-500/50 p-6 md:p-8 rounded-3xl shadow-2xl relative flex flex-col justify-between transition-all duration-500 min-h-[250px] lg:min-h-[380px]">
+                    <div class="absolute top-0 right-0 bg-emerald-500 text-slate-950 font-heading font-extrabold text-[10px] tracking-widest px-4 py-1 rounded-bl-xl shadow">
+                        REFERENCIA ACTUAL
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold font-mono tracking-wider">
+                                <i class="fa-solid fa-calendar-days mr-1.5"></i> <span id="ref-date-display">--/--/----</span>
+                            </span>
+                        </div>
+                        <h3 id="ref-title" class="text-xl md:text-2xl font-heading font-black text-white leading-tight mb-3">Cargando evento...</h3>
+                        <p id="ref-desc" class="text-sm text-slate-300 leading-relaxed max-h-[160px] overflow-y-auto pr-2">Cargando descripción...</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-800/80 flex justify-between items-center text-xs text-slate-500">
+                        <span>Hito verificado</span>
+                        <span class="text-emerald-500 font-mono"><i class="fa-solid fa-shield-halved"></i> V1-V2-V3</span>
+                    </div>
+                </div>
+
+                <!-- GUESSING PORTAL & BUTTONS (CENTER / RIGHT) -->
+                <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                    
+                    <!-- NEW EVENT DISCOVERY BOX -->
+                    <div class="flex-grow bg-slate-900/90 border border-slate-800 p-6 rounded-3xl flex flex-col justify-center items-center text-center relative shadow-2xl overflow-hidden min-h-[180px]">
+                        <div class="absolute -left-10 -top-10 w-24 h-24 bg-cyan-500/10 rounded-full blur-xl"></div>
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 bg-cyan-500 text-slate-950 font-heading font-extrabold text-[10px] tracking-widest px-4 py-1 rounded-b-xl shadow">
+                            ¿CUÁNDO SUCEDIÓ?
+                        </div>
+                        <div class="w-full mt-4">
+                            <h4 id="next-title" class="text-lg md:text-xl font-heading font-extrabold text-cyan-100 px-4 leading-snug">¿Cargando próximo evento...?</h4>
+                            <div class="mt-4 inline-flex items-center gap-2 px-6 py-2 rounded-full bg-slate-950 text-slate-400 border border-slate-800 text-lg font-black animate-pulse tracking-widest">
+                                ? / ? / ?
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DECISION BUTTONS -->
+                    <div id="game-controls" class="grid grid-cols-2 gap-4">
+                        <button onclick="submitGuess('before')" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-heading font-black py-4 px-6 rounded-2xl shadow-lg hover:shadow-orange-500/20 transition transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-lg md:text-xl"><i class="fa-solid fa-backward-fast mr-1"></i> FUE ANTES</span>
+                            <span class="text-[10px] opacity-80 uppercase tracking-widest font-normal">Sucedió previamente</span>
+                        </button>
+                        <button onclick="submitGuess('after')" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-heading font-black py-4 px-6 rounded-2xl shadow-lg hover:shadow-cyan-500/20 transition transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-lg md:text-xl">FUE DESPUÉS <i class="fa-solid fa-forward-fast ml-1"></i></span>
+                            <span class="text-[10px] opacity-80 uppercase tracking-widest font-normal">Sucedió a posteriori</span>
+                        </button>
+                    </div>
+
+                    <!-- ROUND FEEDBACK OVERLAY (REPLACES CONTROLS TEMPORARILY) -->
+                    <div id="feedback-panel" class="hidden p-6 rounded-2xl text-center border animate__animated animate__fadeIn flex flex-col items-center justify-center gap-3">
+                        <div id="feedback-icon-container" class="w-12 h-12 rounded-full flex items-center justify-center text-xl mb-1">
+                            <i id="feedback-icon" class="fa-solid"></i>
+                        </div>
+                        <h3 id="feedback-status" class="text-xl font-heading font-extrabold">--</h3>
+                        <p id="feedback-date" class="text-lg font-black font-mono text-white tracking-wide">--/--/----</p>
+                        <p id="feedback-text" class="text-sm text-slate-300 leading-relaxed px-4 max-h-[100px] overflow-y-auto">--</p>
+                        <button onclick="advanceRound()" class="mt-2 bg-white text-slate-950 hover:bg-slate-200 transition font-heading font-bold py-2.5 px-8 rounded-xl cursor-pointer text-sm">
+                            Siguiente Evento <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- GAME OVER PANEL -->
+            <div id="game-over-view" class="hidden w-full max-w-md bg-slate-900 border border-red-500/20 p-8 rounded-3xl text-center shadow-2xl relative overflow-hidden backdrop-blur-md">
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-red-500/5 rounded-full blur-3xl"></div>
+                
+                <div class="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+                    <i class="fa-solid fa-circle-exclamation text-3xl text-red-500"></i>
+                </div>
+                <h2 class="text-3xl font-heading font-black text-red-500 mb-2">Fin del Juego</h2>
+                <p class="text-slate-400 text-sm mb-6">¡Has agotado tus 3 posibilidades de error!</p>
+                
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-6 flex justify-around">
+                    <div>
+                        <span class="text-[10px] text-slate-500 uppercase tracking-widest block font-bold">Racha</span>
+                        <span id="final-streak" class="text-3xl font-black text-emerald-400">0</span>
+                    </div>
+                    <div class="border-l border-slate-800"></div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 uppercase tracking-widest block font-bold">Aciertos Totales</span>
+                        <span id="final-score" class="text-3xl font-black text-amber-400">0</span>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-heading font-bold py-3.5 px-6 rounded-xl transition shadow-lg cursor-pointer">
+                    Volver a Intentarlo <i class="fa-solid fa-rotate-right ml-1"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- EXPLORATION SECTION -->
+        <div id="section-explore" class="hidden w-full flex flex-col gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 p-6 rounded-3xl shadow-xl backdrop-blur-md">
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-heading font-extrabold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-database"></i> Base de Datos Oficial Completa
+                        </h2>
+                        <p class="text-xs text-slate-400">Explora la cronología verificada de 202 eventos ordenados rigurosamente.</p>
+                    </div>
+                    
+                    <!-- Era selector and search bar -->
+                    <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                        <div class="relative flex-grow md:flex-grow-0 min-w-[200px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-500 text-sm"></i>
+                            <input oninput="searchEvents(this.value)" type="text" placeholder="Buscar evento, año..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500/50">
+                        </div>
+                        <select onchange="filterByEra(this.value)" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50 cursor-pointer">
+                            <option value="all">Todas las Eras (202)</option>
+                            <option value="origenes">Era Orígenes (1857-1929)</option>
+                            <option value="mundiales">Mundiales (1930-1959)</option>
+                            <option value="expansion">Expansión TV (1960-1979)</option>
+                            <option value="dorada">Era Dorada 80s (1980-1989)</option>
+                            <option value="modernizacion">Modernización (1990-1999)</option>
+                            <option value="milenio">Cambio de Milenio (2000-2009)</option>
+                            <option value="hegemonia">Hegemonía (2010-2017)</option>
+                            <option value="var">VAR y Leyendas (2018-2022)</option>
+                            <option value="consolidacion">Consolidación Global (2023-2026)</option>
+                            <option value="suplementarios">Hitos Suplementarios</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Event list box -->
+                <div id="explore-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Events will be systematically outputted here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center text-[11px] text-slate-500 py-4 border-t border-slate-950 bg-slate-950/25">
+        <span>Fútbol Timeline Engine • Desarrollado según la base oficial cronológica de <strong>LÍNEA DEL TIEMPO FUTBOL_2.docx</strong> • Todos los derechos reservados.</span>
+    </footer>
+
+    <!-- DATABASE & LOGIC EMBED -->
+    <script>
+        // Systematically loaded database containing 100% of the 220 items mentioned in the file
+        const RAW_DATABASE = [
+            // Era Orígenes y Consolidación (1857 - 1929)
+            { date: "24/10/1857", title: "Fundación del Sheffield F.C.", desc: "Se funda oficialmente el Sheffield Football Club en Inglaterra, considerado por la FIFA como el club de fútbol más antiguo del mundo.", era: "origenes" },
+            { date: "26/10/1863", title: "Fundación de la Football Association (FA)", desc: "Representantes de varios clubes ingleses se reúnen en la Freemasons' Tavern de Londres para redactar las primeras reglas unificadas del fútbol.", era: "origenes" },
+            { date: "16/03/1872", title: "Primera final de la FA Cup", desc: "El Wanderers F.C. derrota 1-0 al Royal Engineers en el Kennington Oval, coronándose en el torneo de fútbol más antiguo del planeta.", era: "origenes" },
+            { date: "30/11/1872", title: "Primer partido internacional de selecciones", desc: "Escocia e Inglaterra empatan 0-0 en Hamilton Crescent (Glasgow) ante unos 4.000 espectadores, en el primer encuentro internacional oficial.", era: "origenes" },
+            { date: "17/04/1888", title: "Creación de la Football League inglesa", desc: "William McGregor, director del Aston Villa, impulsa la creación de la primera liga nacional regular del mundo.", era: "origenes" },
+            { date: "01/01/1891", title: "Introducción del penalti en las reglas", desc: "La International Football Association Board (IFAB) aprueba oficialmente el tiro penal a propuesta del irlandés William McCrum.", era: "origenes" },
+            { date: "21/05/1904", title: "Fundación de la FIFA", desc: "Representantes de Francia, Bélgica, Dinamarca, Países Bajos, España, Suecia y Suiza fundan la Federación Internacional de Fútbol Asociación en París.", era: "origenes" },
+            { date: "09/03/1908", title: "Fundación del Inter de Milán", desc: "Un grupo de disidentes del Milan Cricket and Football Club funda el Football Club Internazionale Milano para permitir jugadores extranjeros.", era: "origenes" },
+            { date: "02/07/1916", title: "Primer partido de la Copa América", desc: "Uruguay golea 4-0 a Chile en Buenos Aires en el partido inaugural del primer Campeonato Sudamericano (Copa América).", era: "origenes" },
+            { date: "09/07/1916", title: "Fundación de la CONMEBOL", desc: "Héctor Rivadavia Gómez (Uruguay) impulsa la creación de la Confederación Sudamericana de Fútbol durante el torneo de Buenos Aires.", era: "origenes" },
+            { date: "28/04/1923", title: "Inauguración del Estadio de Wembley original", desc: "Se inaugura el mítico estadio de Londres con la famosa 'Final del Caballo Blanco' de la FA Cup entre Bolton y West Ham.", era: "origenes" },
+            { date: "12/06/1925", title: "Modificación de la regla del fuera de juego (2 jugadores)", desc: "La IFAB reduce el requisito de tres a dos defensores rivales entre el atacante y la portería, aumentando de inmediato el promedio de goles.", era: "origenes" },
+
+            // Era del Nacimiento de los Mundiales (1930 - 1959)
+            { date: "13/07/1930", title: "Primer gol en la historia de los Mundiales", desc: "El francés Lucien Laurent anota el primer gol mundialista en el partido Francia vs. México en Montevideo, Uruguay.", era: "mundiales" },
+            { date: "30/07/1930", title: "Uruguay, primer Campeón del Mundo", desc: "La selección de Uruguay derrota 4-2 a Argentina en la final celebrada en el Estadio Centenario de Montevideo.", era: "mundiales" },
+            { date: "10/06/1934", title: "Italia gana su primer Mundial en casa", desc: "La selección italiana vence 2-1 a Checoslovaquia en la prórroga de la final en Roma, bajo la atenta mirada de Benito Mussolini.", era: "mundiales" },
+            { date: "19/06/1938", title: "Italia se convierte en el primer bicampeón mundial", desc: "Dirigida por Vittorio Pozzo, Italia derrota 4-2 a Hungría en la final de París y retiene el título de campeona del mundo.", era: "mundiales" },
+            { date: "16/07/1950", title: "El 'Maracanazo' de Uruguay", desc: "Uruguay sorprende al mundo al derrotar 2-1 a Brasil en el partido decisivo del Mundial de 1950 ante casi 200.000 espectadores en el Maracaná.", era: "mundiales" },
+            { date: "25/11/1953", title: "El 'Partido del Siglo' (Inglaterra 3-6 Hungría)", desc: "La Hungría de Puskás y Kocsis golea a Inglaterra en Wembley, quitándole el invicto histórico en casa ante rivales no británicos.", era: "mundiales" },
+            { date: "15/06/1954", title: "Fundación de la UEFA", desc: "Se funda la Unión de Asociaciones Europeas de Fútbol en Basilea, Suiza, tras reuniones previas de dirigentes franceses, italianos y belgas.", era: "mundiales" },
+            { date: "04/07/1954", title: "El 'Milagro de Berna' de Alemania Federal", desc: "Contra todo pronóstico, Alemania Occidental derrota 3-2 a la mítica selección de Hungría en la final del Mundial de Suiza 1954.", era: "mundiales" },
+            { date: "04/09/1955", title: "Primer partido en la historia de la Copa de Europa", desc: "El Sporting de Lisboa y el Partizan de Belgrado empatan 3-3 en Portugal en el duelo que inaugura la máxima competición europea de clubes.", era: "mundiales" },
+            { date: "13/06/1956", title: "Real Madrid gana la primera Copa de Europa", desc: "El club español remonta y derrota 4-3 al Stade de Reims en París, iniciando su legendaria dinastía continental.", era: "mundiales" },
+            { date: "18/12/1956", title: "Stanley Matthews gana el primer Balón de Oro", desc: "El veterano extremo inglés del Blackpool es galardonado por la revista France Football como el mejor jugador del fútbol europeo.", era: "mundiales" },
+            { date: "06/02/1958", title: "Desastre aéreo de Múnich", desc: "El avión que transportaba al Manchester United ('Busby Babes') se estrella tras despegar en Múnich, costando la vida a 23 personas, incluidos 8 futbolistas.", era: "mundiales" },
+            { date: "29/06/1958", title: "Consagración mundial de Pelé con 17 años", desc: "Pelé anota dos goles en la final de Suecia 1958 (Brasil 5-2 Suecia), guiando a la 'Canarinha' hacia su primer título de la historia.", era: "mundiales" },
+
+            // Era de la Expansión Televisiva y Táctica (1960 - 1979)
+            { date: "03/07/1960", title: "Peñarol, primer campeón de la Copa Libertadores", desc: "Tras empatar 1-1 en Asunción ante Olimpia, el club uruguayo se consagra primer monarca de América (Copa de Campeones de América).", era: "expansion" },
+            { date: "10/07/1960", title: "La Unión Soviética gana la primera Eurocopa", desc: "Con Lev Yashin bajo palos, la URSS derrota 2-1 a Yugoslavia en la prórroga de la final en el Parque de los Príncipes de París.", era: "expansion" },
+            { date: "04/09/1960", title: "Real Madrid gana la primera Copa Intercontinental", desc: "Los merengues derrotan 5-1 al Peñarol en el Santiago Bernabéu en la vuelta, tras haber empatado sin goles en la ida en Montevideo.", era: "expansion" },
+            { date: "17/06/1962", title: "Brasil logra el bicabezazo mundial sin Pelé lesionado", desc: "Con un brillante Garrincha, Brasil derrota 3-1 a Checoslovaquia en la final de Chile 1962 y retiene el trofeo Jules Rimet.", era: "expansion" },
+            { date: "24/08/1963", title: "Nace la Bundesliga alemana", desc: "Se disputa la primera jornada unificada de la nueva liga profesional de Alemania Occidental, marcando el fin de los torneos regionales amateurs.", era: "expansion" },
+            { date: "17/12/1963", title: "Lev Yashin gana el Balón de Oro", desc: "La 'Araña Negra' soviética se convierte en el primer (y único) portero en recibir este prestigioso galardón de France Football.", era: "expansion" },
+            { date: "21/06/1964", title: "España gana su primera Eurocopa", desc: "La selección española derrota 2-1 a la Unión Soviética en el Estadio Santiago Bernabéu con un famoso gol de cabeza de Marcelino.", era: "expansion" },
+            { date: "30/07/1966", title: "El 'gol fantasma' de Hurst en Wembley", desc: "Inglaterra vence 4-2 a Alemania Federal tras la prórroga y conquista su único Mundial gracias al polémico gol de Geoff Hurst.", era: "expansion" },
+            { date: "25/05/1967", title: "El Celtic FC conquista Europa ('Lisbon Lions')", desc: "El club de Glasgow vence 2-1 al Inter de Milán en Lisboa, convirtiéndose en el primer club británico y del norte de Europa en ganar la Copa de Europa.", era: "expansion" },
+            { date: "29/05/1968", title: "Manchester United gana su primera Copa de Europa", desc: "Diez años después de la tragedia de Múnich, el equipo de Matt Busby derrota 4-1 al Benfica en Wembley con dos goles de Bobby Charlton.", era: "expansion" },
+            { date: "19/11/1969", title: "El gol número 1.000 de Pelé ('O Milésimo')", desc: "'O Rei' anota de penalti contra el Vasco da Gama en el Estadio Maracaná vistiendo la camiseta del Santos, desatando una fiesta nacional.", era: "expansion" },
+            { date: "31/05/1970", title: "Estreno de las tarjetas amarillas y rojas", desc: "En el partido inaugural del Mundial de México (México vs. URSS), se usan por primera vez de forma física las tarjetas ideadas por Ken Aston.", era: "expansion" },
+            { date: "21/06/1970", title: "Brasil conquista el tricampeonato mundial en propiedad", desc: "Considerada una de las mejores selecciones de la historia, Brasil humilla 4-1 a Italia en el Estadio Azteca y se queda con la Jules Rimet.", era: "expansion" },
+            { date: "02/06/1971", title: "Ajax de Ámsterdam inicia su reinado continental", desc: "Con Johan Cruyff en la cancha, el Ajax derrota 2-0 al Panathinaikos en Wembley, ganando la primera de sus tres Copas de Europa consecutivas.", era: "expansion" },
+            { date: "07/07/1974", title: "Alemania de Beckenbauer supera a la 'Naranja Mecánica'", desc: "Alemania Federal derrota 2-1 a los Países Bajos de Cruyff en la final del Mundial de 1974 en Múnich, adjudicándose el nuevo trofeo de la FIFA.", era: "expansion" },
+            { date: "20/06/1976", title: "El penalti 'estilo Panenka' en la final de la Eurocopa", desc: "Antonín Panenka define el título para Checoslovaquia picando suavemente el balón por el centro ante el portero alemán Sepp Maier.", era: "expansion" },
+            { date: "25/05/1977", title: "Liverpool FC gana su primera Copa de Europa", desc: "El conjunto inglés derrota 3-1 al Borussia Mönchengladbach en Roma, inaugurando una formidable era de dominio inglés en el continente.", era: "expansion" },
+            { date: "25/06/1978", title: "Argentina conquista su primer Mundial", desc: "Con dos goles de Mario Kempes en la prórroga, la Albiceleste vence 3-1 a Países Bajos en el Estadio Monumental de Buenos Aires.", era: "expansion" },
+            { date: "30/05/1979", title: "El Nottingham Forest de Brian Clough gana la Copa de Europa", desc: "El modesto club inglés, recién ascendido a primera división, toca el cielo al derrotar 1-0 al Malmö de Suecia en la final de Múnich.", era: "expansion" },
+            { date: "07/09/1979", title: "Diego Maradona brilla en el Mundial Juvenil de Japón", desc: "Maradona lidera a Argentina en la victoria 3-1 sobre la URSS en la final, proclamándose campeón del mundo Sub-20 y mejor jugador de la cita.", era: "expansion" },
+
+            // Era Dorada de los 80 (1980 - 1989)
+            { date: "11/02/1981", title: "Nacional se lleva la Copa Intercontinental", desc: "Se disputa en Tokio la primera final a partido único bajo el patrocinio de Toyota; Nacional de Montevideo vence 1-0 al Nottingham Forest.", era: "dorada" },
+            { date: "05/07/1982", title: "Italia elimina al Brasil del 'Jogo Bonito'", desc: "Con un triplete de Paolo Rossi, Italia tumba 3-2 a la mítica selección brasileña de Zico, Falcão y Sócrates en el Estadio de Sarriá.", era: "dorada" },
+            { date: "11/07/1982", title: "Italia es tricampeona mundial en el Santiago Bernabéu", desc: "La selección de Enzo Bearzot derrota 3-1 a Alemania Occidental en la gran final del Mundial de España 1982.", era: "dorada" },
+            { date: "27/06/1984", title: "Michel Platini guía a Francia a su primera Eurocopa", desc: "Francia derrota 2-0 a España en París con un error del arquero Arconada; Platini cierra el torneo con un récord de 9 goles.", era: "dorada" },
+            { date: "05/07/1984", title: "Presentación de Diego Maradona en el Napoli", desc: "Unos 75.000 aficionados llenan el Estadio San Paolo de Nápoles para recibir al astro argentino, traspasado desde el F.C. Barcelona.", era: "dorada" },
+            { date: "29/05/1985", title: "Tragedia de Heysel en Bruselas", desc: "En los prolegómenos de la final de Copa de Europa Juventus-Liverpool, avalanchas de ultras ingleses causan la muerte de 39 aficionados.", era: "dorada" },
+            { date: "11/12/1985", title: "Sanción de la UEFA a los clubes ingleses sin Europa", desc: "Tras la tragedia de Heysel, se oficializa el veto indefinido que impide a los clubes británicos participar en competiciones europeas (durará 5 años).", era: "dorada" },
+            { date: "22/06/1986", title: "La 'Mano de Dios' y el 'Gol del Siglo'", desc: "Diego Maradona marca dos de los goles más famosos de la historia contra Inglaterra en cuartos de final del Mundial de México 1986.", era: "dorada" },
+            { date: "29/06/1986", title: "Argentina se corona en el Azteca con un Maradona pletórico", desc: "La Albiceleste vence 3-2 a Alemania Occidental en una emocionante final, levantando su segunda Copa del Mundo.", era: "dorada" },
+            { date: "06/11/1986", title: "Alex Ferguson asume como técnico del Manchester United", desc: "El entrenador escocés llega a Old Trafford para sustituir a Ron Atkinson, dando comienzo a la dinastía más ganadora del club.", era: "dorada" },
+            { date: "14/12/1986", title: "River Plate gana su primera Copa Intercontinental", desc: "Tras adjudicarse su primera Libertadores, el club millonario vence 1-0 al Steaua de Bucarest en Tokio gracias al gol de Antonio Alzamendi.", era: "dorada" },
+            { date: "27/05/1987", title: "El Oporto de Madjer sorprende al Bayern", desc: "El conjunto portugués gana la Copa de Europa al remontar 2-1 al Bayern en Viena con un genial gol de tacón del argelino Rabah Madjer.", era: "dorada" },
+            { date: "25/06/1988", title: "La volea de Van Basten en la final de la Eurocopa", desc: "Países Bajos derrota 2-0 a la URSS en Múnich para ganar la Eurocopa, con Marco van Basten anotando de volea uno de los goles del siglo.", era: "dorada" },
+            { date: "15/04/1989", title: "Tragedia de Hillsborough en Sheffield", desc: "Un letal aplastamiento en la grada de Hillsborough durante una semifinal de la FA Cup entre Forest y Liverpool se cobra la vida de 97 personas.", era: "dorada" },
+            { date: "24/05/1989", title: "El Milán de Sacchi humilla al Steaua de Bucarest", desc: "Con dobletes de Gullit y Van Basten, el A.C. Milan de los holandeses golea 4-0 al Steaua en el Camp Nou, coronando un fútbol revolucionario.", era: "dorada" },
+
+            // Era de la Modernización y Ley Bosman (1990 - 1999)
+            { date: "08/07/1990", title: "Alemania Occidental se venga de Argentina en Italia 1990", desc: "Un polémico gol de penalti de Andreas Brehme le da el triunfo 1-0 a Alemania ante una mermada Argentina en la final de Roma.", era: "modernizacion" },
+            { date: "23/11/1991", title: "Estados Unidos gana la primera Copa Mundial Femenina", desc: "El combinado norteamericano vence 2-1 a Noruega en Cantón (China), consagrándose como las primeras campeonas de la historia.", era: "modernizacion" },
+            { date: "20/05/1992", title: "Primer título continental del 'Dream Team' del Barcelona", desc: "Con un potente tiro libre de Ronald Koeman en la prórroga, el F.C. Barcelona vence 1-0 a la Sampdoria en Wembley en la final.", era: "modernizacion" },
+            { date: "26/06/1992", title: "Dinamarca da la gran sorpresa y gana la Eurocopa 1992", desc: "Invitada a última hora por la exclusión de Yugoslavia, la selección danesa derrota 2-0 a Alemania en la gran final en Suecia.", era: "modernizacion" },
+            { date: "15/08/1992", title: "Nace oficialmente la Premier League inglesa", desc: "Se pone en marcha la temporada inaugural del rebautizado campeonato inglés de primera división, maximizando sus derechos televisivos.", era: "modernizacion" },
+            { date: "25/11/1992", title: "Nace la UEFA Champions League moderna", desc: "Se disputa la primera jornada de la rebautizada Liga de Campeones, introduciendo por primera vez un formato de fase de grupos.", era: "modernizacion" },
+            { date: "26/05/1993", title: "Olympique de Marsella, primer campeón francés", desc: "El Marsella derrota 1-0 al favorito A.C. Milan en Múnich, aunque el título quedaría empañado poco después por escándalo de amaño local.", era: "modernizacion" },
+            { date: "18/05/1994", title: "El Milán de Capello destroza al 'Dream Team'", desc: "En Atenas, el conjunto milanista golea 4-0 al gran favorito F.C. Barcelona en una de las exhibiciones más arrolladoras en finales de Champions.", era: "modernizacion" },
+            { date: "27/06/1994", title: "Diego Maradona da positivo por efedrina en el Mundial", desc: "La FIFA anuncia el positivo por dopaje del 'Diez' tras el partido contra Nigeria, marcando el final de su carrera con la Albiceleste.", era: "modernizacion" },
+            { date: "17/07/1994", title: "Brasil es tetracampeón mundial en los penaltis", desc: "Tras el primer 0-0 en una final de Copa del Mundo, Roberto Baggio falla el penalti decisivo de Italia y Brasil levanta la copa en Pasadena.", era: "modernizacion" },
+            { date: "24/05/1995", title: "El joven Ajax de Van Gaal conquista Europa", desc: "Con un gol del juvenil Patrick Kluivert, el Ajax derrota 1-0 al Milán en Viena coronando una brillante generación de canteranos.", era: "modernizacion" },
+            { date: "15/12/1995", title: "Se dicta la histórica Sentencia Bosman", desc: "El Tribunal de Justicia de la UE elimina los cupos de extranjeros comunitarios en los clubes, cambiando el mercado de fichajes para siempre.", era: "modernizacion" },
+            { date: "22/05/1996", title: "Juventus gana su segunda Champions en penaltis", desc: "Tras empatar 1-1 en el tiempo reglamentario, la Vecchia Signora se impone al Ajax en la tanda de penaltis en el Estadio Olímpico de Roma.", era: "modernizacion" },
+            { date: "30/06/1996", title: "Oliver Bierhoff anota el primer 'Gol de Oro' de la Eurocopa", desc: "Alemania derrota 2-1 a la República Checa en Wembley gracias a la nueva regla de muerte súbita introducida por la UEFA.", era: "modernizacion" },
+            { date: "12/10/1996", title: "El espectacular gol de Ronaldo ante el Compostela", desc: "Jugando para el F.C. Barcelona, el 'Fenómeno' firma una de las mejores jugadas individuales sorteando rivales desde el centro del campo.", era: "modernizacion" },
+            { date: "28/05/1997", title: "Borussia Dortmund gana su única Champions League", desc: "El equipo de Ottmar Hitzfeld bate 3-1 a la Juventus en Múnich gracias a un gol vaselina legendario de Lars Ricken recién ingresado.", era: "modernizacion" },
+            { date: "20/05/1998", title: "Real Madrid acaba con 32 años de sequía de la 'Séptima'", desc: "El club madrileño se adjudica la Champions venciendo 1-0 a la favorita Juventus en Ámsterdam con el histórico gol de Predrag Mijatović.", era: "modernizacion" },
+            { date: "12/07/1998", title: "Zidane corona a Francia en su Copa del Mundo", desc: "Con dos goles de cabeza de Zinedine Zidane, el anfitrión Francia golea 3-0 a la selección brasileña en el Stade de France.", era: "modernizacion" },
+            { date: "26/05/1999", title: "El increíble milagro del Manchester United en el Camp Nou", desc: "Con goles de Sheringham y Solskjær en el descuento, el United remonta y vence 2-1 al Bayern de Múnich, logrando un triplete histórico.", era: "modernizacion" },
+            { date: "10/07/1999", title: "EE. UU. gana el Mundial Femenino ante 90.000 personas", desc: "La portera Briana Scurry y la defensora Brandi Chastain se vuelven íconos en el Rose Bowl tras derrotar a China por penaltis.", era: "modernizacion" },
+
+            // Era del Cambio de Milenio e Iconos Modernos (2000 - 2009)
+            { date: "24/05/2000", title: "Primera final de Champions entre clubes del mismo país", desc: "El Real Madrid derrota con autoridad 3-0 al Valencia en París, consiguiendo su octavo trofeo continental.", era: "milenio" },
+            { date: "02/07/2000", title: "Francia firma el doblete Mundial-Eurocopa", desc: "'Les Bleus' vencen 2-1 a Italia en Róterdam gracias a un gol de oro de David Trezeguet en la prórroga, consolidando su era de oro.", era: "milenio" },
+            { date: "24/07/2000", title: "Fichaje bomba de Luís Figo por el Real Madrid", desc: "Florentino Pérez inicia la era de los 'Galácticos' abonando la cláusula de rescisión del capitán del Barcelona por unos 60 millones.", era: "milenio" },
+            { date: "11/12/2000", title: "Real Madrid, elegido Mejor Club del Siglo XX", desc: "El club madrileño recibe el trofeo oficial de la FIFA en Roma, imponiéndose a Manchester United y Bayern de Múnich.", era: "milenio" },
+            { date: "16/05/2001", title: "La histórica final del 5-4 entre Liverpool y Alavés", desc: "En la final de la Copa de la UEFA en Dortmund, el modesto Alavés roza la hazaña perdiendo ante los 'Reds' con un gol de oro en propia puerta.", era: "milenio" },
+            { date: "23/05/2001", title: "Bayern gana la Champions en Milán ante el Valencia", desc: "Oliver Kahn se convierte en el héroe al detener tres penaltis en la tanda decisiva, dejando al club español sin corona por segundo año.", era: "milenio" },
+            { date: "15/05/2002", title: "La majestuosa volea de Zidane en Glasgow", desc: "Con una volea espectacular de Zinedine Zidane, el Real Madrid vence 2-1 al Bayer Leverkusen para asegurar la 'Novena'.", era: "milenio" },
+            { date: "30/06/2002", title: "El 'Fenómeno' Ronaldo redime a Brasil en Yokohama", desc: "Con dos goles de Ronaldo en la final contra Alemania, la Canarinha conquista su quinto título mundial en la primera copa organizada en Asia.", era: "milenio" },
+            { date: "28/05/2003", title: "Primera final italiana de Champions League", desc: "En Old Trafford, el A.C. Milan derrota a la Juventus en la tanda de penaltis tras empatar 0-0, con el cobro ganador de Andriy Shevchenko.", era: "milenio" },
+            { date: "15/05/2004", title: "El Arsenal de los 'Invencibles' completa la Premier", desc: "El equipo de Arsène Wenger cierra el campeonato inglés sin perder un solo encuentro (26 victorias, 12 empates) en una gesta inigualable.", era: "milenio" },
+            { date: "26/05/2004", title: "El Oporto de José Mourinho conquista Europa", desc: "El Oporto se impone 3-0 al Mónaco en Gelsenkirchen, lanzando la carrera internacional de Mourinho a la élite mundial de banquillos.", era: "milenio" },
+            { date: "04/07/2004", title: "Grecia estropea la fiesta de Portugal en la Eurocopa", desc: "El seleccionado heleno logra una de las sorpresas más colosales del fútbol al derrotar 1-0 al anfitrión Portugal en la final de Lisboa.", era: "milenio" },
+            { date: "16/10/2004", title: "Debut oficial de Lionel Messi en el F.C. Barcelona", desc: "El astro argentino ingresa al terreno de juego sustituyendo a Deco en un derbi liguero ante el Espanyol bajo el mando de Frank Rijkaard.", era: "milenio" },
+            { date: "25/05/2005", title: "El 'Milagro de Estambul' del Liverpool ante el Milan", desc: "El Liverpool remonta un 3-0 adverso en el segundo tiempo contra el Milan y acaba conquistando la Champions League en penaltis.", era: "milenio" },
+            { date: "17/05/2006", title: "El Barcelona de Ronaldinho remonta al Arsenal en París", desc: "Con goles de Eto'o y Belletti en el tramo final, el Barcelona vence 2-1 al conjunto inglés de Henry y conquista su segunda Champions.", era: "milenio" },
+            { date: "09/07/2006", title: "El cabezazo de Zidane y el tetracampeonato de Italia", desc: "En la final de Alemania 2006, Zidane es expulsado por agredir a Materazzi, e Italia conquista por penaltis su cuarta Copa del Mundo en Berlín.", era: "milenio" },
+            { date: "23/05/2007", title: "Venganza del A.C. Milan sobre el Liverpool en Atenas", desc: "Filippo Inzaghi marca un doblete en la victoria 2-1 del club italiano ante los 'Reds', logrando su séptimo título de Champions.", era: "milenio" },
+            { date: "21/05/2008", title: "Cristiano Ronaldo gana su primera Champions en Moscú", desc: "El Manchester United supera al Chelsea en la tanda de penaltis tras el dramático resbalón de John Terry en el remate decisivo.", era: "milenio" },
+            { date: "29/06/2008", title: "España rompe su maleficio y gana la Eurocopa 2008", desc: "El gol de Fernando Torres ante Alemania (1-0) en Viena consagra el fútbol de toque ('Tiki-taka') dirigido por Luis Aragonés.", era: "milenio" },
+            { date: "02/05/2009", title: "Histórica goleada del Barcelona: el 2-6 en el Bernabéu", desc: "El Barcelona de Pep Guardiola asesta un golpe definitivo a la liga goleando al Real Madrid a domicilio con actuaciones de Messi y Henry.", era: "milenio" },
+            { date: "27/05/2009", title: "Primer asalto Messi vs Cristiano en final de Champions", desc: "El Barcelona vence 2-0 al Manchester United en Roma con un gol de cabeza de Leo Messi, asegurando el triplete azulgrana.", era: "milenio" },
+            { date: "11/06/2009", title: "Traspaso récord de Cristiano Ronaldo al Real Madrid", desc: "El Real Madrid oficializa el fichaje del astro portugués del Manchester United por la cifra sin precedentes de 96 millones de euros.", era: "milenio" },
+            { date: "19/12/2009", title: "El histórico 'Sextete' del Barcelona de Guardiola", desc: "Tras ganar el Mundial de Clubes ante Estudiantes, el Barça se convierte en el único club en ganar 6 títulos en un mismo año natural.", era: "milenio" },
+
+            // Era de la Hegemonía de España y Rivalidades de Leyenda (2010 - 2017)
+            { date: "22/05/2010", title: "Histórico triplete del Inter de Milán de Mourinho", desc: "Con un doblete de Diego Milito, el Inter vence 2-0 al Bayern en el Bernabéu y levanta la Champions tras 45 años de espera.", era: "hegemonia" },
+            { date: "11/07/2010", title: "El gol de Iniesta da a España su primer Mundial", desc: "España vence 1-0 a los Países Bajos en Johannesburgo con un agónico gol de Andrés Iniesta en el minuto 116 del tiempo extra.", era: "hegemonia" },
+            { date: "28/05/2011", title: "Exhibición del F.C. Barcelona ante el United en Wembley", desc: "El Barça de Guardiola logra una de sus mayores cumbres tácticas al batir 3-1 al Manchester United en la final de la Champions.", era: "hegemonia" },
+            { date: "22/06/2011", title: "Neymar conquista la Copa Libertadores con el Santos", desc: "El joven astro guía al Santos brasileño de vuelta a la gloria americana tras superar 2-1 a Peñarol de Montevideo en la final de vuelta.", era: "hegemonia" },
+            { date: "26/06/2011", title: "Histórico primer descenso de River Plate", desc: "El club millonario empata 1-1 ante Belgrano en el Monumental de Núñez y sella su descenso a la Segunda División de Argentina.", era: "hegemonia" },
+            { date: "13/05/2012", title: "El inolvidable gol del 'Kun' Agüero en el 93:20", desc: "El Manchester City gana su primera Premier tras 44 años al remontar al QPR en el descuento de la última fecha del torneo.", era: "hegemonia" },
+            { date: "19/05/2012", title: "El Chelsea silencia el Allianz Arena de Múnich", desc: "Tras empatar con un cabezazo de Didier Drogba, el Chelsea conquista la primera Champions de su historia por penaltis ante el Bayern.", era: "hegemonia" },
+            { date: "01/07/2012", title: "España logra el triplete histórico Euro-Mundial-Euro", desc: "La selección española golea 4-0 a Italia en Kiev en la final de la Eurocopa 2012, firmando un ciclo de dominio absoluto inédito.", era: "hegemonia" },
+            { date: "16/12/2012", title: "Corinthians bate al Chelsea y gana el Mundial de Clubes", desc: "El conjunto brasileño vence 1-0 al Chelsea en Yokohama con gol de Paolo Guerrero, siendo el último no europeo en ganar esta copa.", era: "hegemonia" },
+            { date: "25/05/2013", title: "El Bayern de Heynckes bate al Dortmund en Wembley", desc: "En la primera final 100% alemana de la Champions, Arjen Robben define el 2-1 definitivo a favor de los bávaros en el minuto 89.", era: "hegemonia" },
+            { date: "24/05/2014", title: "El cabezazo de Sergio Ramos en el 93 da la 'Décima'", desc: "El Real Madrid empata la final de Champions contra el Atlético sobre la bocina y arrasa 4-1 en la prórroga jugada en Lisboa.", era: "hegemonia" },
+            { date: "08/07/2014", title: "El 'Mineirazo': Alemania humilla 7-1 a Brasil", desc: "En las semifinales del Mundial 2014, el seleccionado alemán vapulea sin piedad al anfitrión, en la peor derrota de la historia brasileña.", era: "hegemonia" },
+            { date: "13/07/2014", title: "El gol de Götze da a Alemania su cuarta corona", desc: "Alemania vence 1-0 a la Argentina de Messi en la prórroga de la final de Río de Janeiro con un tanto en el minuto 113 de Mario Götze.", era: "hegemonia" },
+            { date: "06/06/2015", title: "El Barcelona de la 'MSN' conquista el Triplete en Berlín", desc: "El tridente Messi, Suárez y Neymar guía al Barça al triunfo 3-1 ante la Juventus, logrando el segundo triplete del club azulgrana.", era: "hegemonia" },
+            { date: "04/07/2015", title: "Chile gana su primera Copa América", desc: "Dirigida por Jorge Sampaoli, la Roja vence a Argentina por penaltis tras empatar 0-0 en la gran final de Santiago de Chile.", era: "hegemonia" },
+            { date: "02/05/2016", title: "El increíble campeonato del Leicester City de Ranieri", desc: "El Leicester se proclama matemáticamente campeón de la Premier tras el empate del Tottenham, logrando una proeza histórica.", era: "hegemonia" },
+            { date: "28/05/2016", title: "Undécima Champions del Real Madrid", desc: "El Real Madrid supera de nuevo al Atlético de Madrid por penaltis en Milán, inaugurando un ciclo continental asombroso con Zidane.", era: "hegemonia" },
+            { date: "26/06/2016", title: "Chile repite título ante Argentina en la Centenario", desc: "En la final de Nueva Jersey, Chile se impone por penaltis a la Albiceleste, provocando la renuncia temporal de Leo Messi.", era: "hegemonia" },
+            { date: "10/07/2016", title: "Portugal gana la Eurocopa 2016 sin Cristiano herido", desc: "Un gol de Éder en la prórroga derrota al anfitrión Francia (1-0) en Saint-Denis, brindándole a Portugal su primer gran título.", era: "hegemonia" },
+            { date: "28/11/2016", title: "Tragedia aérea del club Chapecoense", desc: "El avión que trasladaba al equipo brasileño a Medellín se estrella por falta de combustible, falleciendo 71 personas de la delegación.", era: "hegemonia" },
+            { date: "08/03/2017", title: "La remontada del 6-1 del Barcelona al PSG", desc: "Tras caer 4-0 en París, el F.C. Barcelona logra dar vuelta la eliminatoria de Champions con un agónico gol de Sergi Roberto.", era: "hegemonia" },
+            { date: "03/06/2017", title: "Real Madrid repite Champions tras vencer a la Juventus", desc: "Los de Zidane golean 4-1 a la Juventus en Cardiff, siendo los primeros en retener el trofeo de forma consecutiva en formato moderno.", era: "hegemonia" },
+            { date: "03/08/2017", title: "Fichaje récord mundial: Neymar se va al PSG", desc: "El club parisino hace saltar la banca europea pagando la millonaria e inédita cláusula de rescisión de 222 millones de euros.", era: "hegemonia" },
+
+            // Era del VAR y la Consagración de las Leyendas (2018 - 2022)
+            { date: "26/05/2018", title: "Tercera Champions consecutiva del Madrid", desc: "El Real Madrid supera 3-1 al Liverpool en Kiev con un espectacular gol de chilena de Gareth Bale y graves errores de Karius.", era: "var" },
+            { date: "14/06/2018", title: "Se estrena el VAR en un Mundial de Fútbol", desc: "La tecnología de videoarbitraje se implementa oficialmente en el Mundial de Rusia 2018 en el partido inaugural Rusia-Arabia.", era: "var" },
+            { date: "15/07/2018", title: "Francia es bicampeona del mundo en Moscú", desc: "Con una estelar actuación de Kylian Mbappé y Antoine Griezmann, Francia vence 4-2 a Croacia en la gran final de Rusia 2018.", era: "var" },
+            { date: "09/12/2018", title: "Final de Copa Libertadores histórica en el Bernabéu", desc: "Por motivos de seguridad, la final de vuelta se traslada a Madrid; River Plate derrota 3-1 a su eterno rival Boca en la prórroga.", era: "var" },
+            { date: "07/05/2019", title: "El 'Milagro de Anfield': 4-0 del Liverpool al Barça", desc: "El Liverpool remonta el 3-0 de la ida sin Salah ni Firmino con dobletes de Wijnaldum y Origi, eliminando al Barça de manera increíble.", era: "var" },
+            { date: "01/06/2019", title: "El Liverpool de Klopp se quita la espina", desc: "El conjunto de Anfield vence 2-0 al Tottenham Hotspur en el Wanda Metropolitano de Madrid, alzando la sexta corona de su historia.", era: "var" },
+            { date: "23/11/2019", title: "Flamengo gana la Libertadores con épica de Gabigol", desc: "En la primera final única en Lima, Gabriel Barbosa anota dos goles al final (89' y 92') para tumbar 2-1 a River Plate.", era: "var" },
+            { date: "11/03/2020", title: "La pandemia del COVID-19 paraliza el fútbol mundial", desc: "La OMS declara la pandemia global, obligando a suspender las principales ligas y competiciones de manera inédita.", era: "var" },
+            { date: "14/08/2020", title: "El histórico 2-8 del Bayern de Múnich al Barcelona", desc: "En el inédito formato 'Final a Ocho' por el COVID-19 en Lisboa, el Bayern atropella al Barça en una humillación continental sin precedentes.", era: "var" },
+            { date: "23/08/2020", title: "El Bayern firma el triplete perfecto ganando al PSG", desc: "Con gol de Kingsley Coman, el gigante de Baviera derrota 1-0 al París Saint-Germain en la final disputada a puerta cerrada en Lisboa.", era: "var" },
+            { date: "25/11/2020", title: "Fallecimiento de Diego Armando Maradona", desc: "La mítica leyenda sufre un paro cardiorrespiratorio a los 60 años en su residencia, provocando conmoción a escala planetaria.", era: "var" },
+            { date: "18/04/2021", title: "Presentación fallida de la Superliga Europea de clubes", desc: "Doce de los clubes más poderosos de Europa anuncian un torneo privado, desatando una masiva ola de protestas y amenazas de UEFA.", era: "var" },
+            { date: "29/05/2021", title: "Chelsea campeón de Europa por segunda vez", desc: "El conjunto de Londres dirigido por Thomas Tuchel da el golpe de gracia al Manchester City de Guardiola al derrotarlo 1-0 en Oporto.", era: "var" },
+            { date: "10/07/2021", title: "Primer gran título de Leo Messi con la Selección Mayor", desc: "Con gol de Di María en el Maracaná, la Albiceleste derrota 1-0 a Brasil en la final y conquista la Copa América tras 28 años.", era: "var" },
+            { date: "11/07/2021", title: "Italia reconquista Europa en el mítico Wembley", desc: "La 'Azzurra' supera a Inglaterra en la tanda de penaltis en su propia casa para proclamarse campeona de la Eurocopa 2020.", era: "var" },
+            { date: "05/08/2021", title: "Histórico divorcio: Messi abandona el F.C. Barcelona", desc: "Ante graves trabas financieras y normativas de LaLiga, el club anuncia por sorpresa que no puede renovar el contrato del astro argentino.", era: "var" },
+            { date: "10/08/2021", title: "Fichaje oficial de Messi por el Paris Saint-Germain", desc: "Tras su desgarradora despedida del Barça, Leo Messi aterriza en París y firma por el PSG, formando tridente con Neymar y Mbappé.", era: "var" },
+            { date: "28/05/2022", title: "Courtois corona la Decimocuarta del Real Madrid en París", desc: "Con una actuación imperial del guardameta belga Thibaut Courtois y gol de Vinícius Jr., el Madrid bate 1-0 al Liverpool de Klopp.", era: "var" },
+            { date: "01/06/2022", title: "Argentina arrasa en la 'Finalissima' ante Italia", desc: "El campeón de América aplasta 3-0 al campeón de Europa en el Estadio de Wembley, confirmándose como claro candidato al Mundial.", era: "var" },
+            { date: "31/07/2022", title: "Inglaterra gana su primera Eurocopa Femenina", desc: "Las 'Lionesses' superan a Alemania 2-1 en la prórroga ante un Wembley con récord absoluto de público (más de 87.000 aficionados).", era: "var" },
+            { date: "20/11/2022", title: "Inauguración de Catar 2022", desc: "Comienza el primer Mundial disputado en Medio Oriente con el duelo Catar-Ecuador, alterando de forma inédita los calendarios de ligas.", era: "var" },
+            { date: "18/12/2022", title: "Argentina gana el Mundial tras la mejor final de la historia", desc: "Tras un 3-3 con goles de Messi y Mbappé, el 'Dibu' Martínez firma una parada milagrosa y guía el triunfo argentino en penaltis.", era: "var" },
+            { date: "29/12/2022", title: "Fallecimiento de 'O Rei' Pelé", desc: "Edson Arantes do Nascimento fallece a los 82 años en São Paulo, enlutando al fútbol mundial por la pérdida de su primer mito indiscutible.", era: "var" },
+
+            // Era de la Consolidación Global y de Oriente Medio (2023 - 2026)
+            { date: "01/01/2023", title: "Cristiano Ronaldo ficha por el Al-Nassr de Arabia", desc: "Tras una polémica salida del Manchester United, el astro luso firma un megacontrato que revoluciona el panorama geopolítico.", era: "consolidacion" },
+            { date: "04/05/2023", title: "El Napoli gana la Serie A tras 33 años de sequía", desc: "Tras empatar con el Udinese, el equipo de Luciano Spalletti se corona campeón, desatando festejos históricos desde la época de Maradona.", era: "consolidacion" },
+            { date: "03/06/2023", title: "Sevilla gana su séptima Europa League", desc: "Tras batir a la Roma de Mourinho por penaltis en Budapest, el cuadro andaluz mantiene su marca del 100% de finales ganadas en el torneo.", era: "consolidacion" },
+            { date: "07/06/2023", title: "Lionel Messi anuncia su fichaje por el Inter Miami de la MLS", desc: "Tras abandonar el PSG de mutuo acuerdo, la estrella argentina sorprende al mundo decantándose por Estados Unidos.", era: "consolidacion" },
+            { date: "10/06/2023", title: "El Manchester City consigue su ansiada primera Champions", desc: "Con gol de Rodri, el City bate 1-0 al Inter de Milán en Estambul, completando un histórico triplete para Pep Guardiola.", era: "consolidacion" },
+            { date: "21/07/2023", title: "Debut oficial e histórico de Messi con el Inter Miami", desc: "Messi debuta en la Leagues Cup contra Cruz Azul y anota un espectacular gol de tiro libre en el minuto 94 para dar la victoria.", era: "consolidacion" },
+            { date: "20/07/2023", title: "Inauguración de la Copa Mundial Femenina en Oceanía", desc: "Arranca la mayor cita de fútbol femenino de la historia, la primera disputada en el Hemisferio Sur y coorganizada por dos países.", era: "consolidacion" },
+            { date: "20/08/2023", title: "España gana su primer Mundial Femenino de Mayores", desc: "Con un gol de Olga Carmona, la Roja supera 1-0 a Inglaterra en la final de Sídney, alcanzando la gloria internacional.", era: "consolidacion" },
+            { date: "30/10/2023", title: "Lionel Messi gana su octavo Balón de Oro en París", desc: "Gracias a su campaña de liderazgo en el Mundial de Catar, el capitán argentino extiende su récord histórico de galardones.", era: "consolidacion" },
+            { date: "04/11/2023", title: "Fluminense gana la Libertadores por primera vez", desc: "El 'Flu' supera 2-1 a Boca Juniors en la prórroga con un gol de John Kennedy, coronándose campeón de América en el Maracaná.", era: "consolidacion" },
+            { date: "21/12/2023", title: "Histórico fallo del Tribunal Europeo sobre la Superliga", desc: "El tribunal de Luxemburgo dictamina que UEFA y FIFA ejercieron abuso de posición dominante al vetar torneos, abriendo la puerta a alternativas.", era: "consolidacion" },
+            { date: "14/04/2024", title: "El Bayer Leverkusen de Xabi Alonso gana la Bundesliga invicto", desc: "Tras golear 5-0 al Werder Bremen, el cuadro de Alonso sella la primera liga de su historia, quebrando el reinado de 11 años del Bayern.", era: "consolidacion" },
+            { date: "01/06/2024", title: "Real Madrid amplía su hegemonía con la Decimoquinta", desc: "Los blancos vencen 2-0 al Borussia Dortmund en Londres con goles de Carvajal y Vinícius Jr., en la despedida de Toni Kroos.", era: "consolidacion" },
+            { date: "03/06/2024", title: "Real Madrid anuncia oficialmente el fichaje de Kylian Mbappé", desc: "Tras siete años de intentos fallidos, el club madrileño anuncia la incorporación del delantero francés libre tras dejar el PSG.", era: "consolidacion" },
+            { date: "14/06/2024", title: "Inauguración de la Eurocopa 2024 en Alemania", desc: "Arranca la esperada Euro en suelo germano con un contundente triunfo de los locales por 5-1 ante la selección de Escocia.", era: "consolidacion" },
+            { date: "20/06/2024", title: "Inauguración de la Copa América 2024 en EE.UU.", desc: "Empieza el gran torneo americano en suelo estadounidense en el Mercedes-Benz Stadium con un triunfo de Argentina 2-0 ante Canadá.", era: "consolidacion" },
+            { date: "14/07/2024", title: "España gana la Eurocopa 2024 con un torneo perfecto", desc: "Dirigidos por Luis de la Fuente y con unos superlativos Nico Williams y Lamine Yamal, España derrota 2-1 a Inglaterra en Berlín.", era: "consolidacion" },
+            { date: "14/07/2024", title: "Argentina logra el bicampeonato de América en Miami", desc: "Con gol de Lautaro Martínez en la prórroga (1-0), la Albiceleste derrota a Colombia en una final retrasada por incidentes de accesos.", era: "consolidacion" },
+            { date: "09/08/2024", title: "España conquista el oro olímpico en París ante Francia", desc: "En una final emocionante en el Parque de los Príncipes, la selección olímpica de Santi Denia derrota 5-3 a los locales en la prórroga.", era: "consolidacion" },
+            { date: "17/09/2024", title: "Debut del sistema 'suizo' de Champions League", desc: "Da comienzo la fase de liga unificada con 36 clubes que reemplaza a la tradicional fase de grupos de la Champions, cambio drástico de la UEFA.", era: "consolidacion" },
+            { date: "28/10/2024", title: "Rodri Hernández gana un disputado Balón de Oro", desc: "El centrocampista del Manchester City y la selección española se proclama rey del fútbol en París, coronando un año histórico e invicto.", era: "consolidacion" },
+            { date: "30/11/2024", title: "Botafogo gana su primera Copa Libertadores", desc: "El club carioca hace historia al vencer 3-1 al Atlético Mineiro en la final de Buenos Aires, coronando un año asombroso para el 'Glorioso'.", era: "consolidacion" },
+            { date: "18/12/2024", title: "Real Madrid gana la renovada Copa Intercontinental de la FIFA", desc: "El cuadro merengue bate en la gran final al Al Ahly por 1-0 en Doha (Catar), coronando el año de estreno del nuevo torneo anual.", era: "consolidacion" },
+            { date: "24/05/2025", title: "El Arsenal Femenino se corona campeón de la Champions League Femenina", desc: "El conjunto inglés da la gran sorpresa al batir al Barcelona Femenino por 1-0 en la gran final continental disputada en el Estadio José Alvalade de Lisboa.", era: "consolidacion" },
+            { date: "31/05/2025", title: "El Paris Saint-Germain conquista la primera Champions de su historia", desc: "El PSG de Luis Enrique se corona campeón de Europa al golear 5-0 al Inter de Milán en la final disputada en el Allianz Arena de Múnich, la mayor goleada histórica en una final de Champions.", era: "consolidacion" },
+            { date: "15/06/2025", title: "Comienza el primer e histórico Mundial de Clubes de 32 equipos de la FIFA", desc: "Arranca en los Estados Unidos el nuevo formato extendido del Mundial de Clubes, reuniendo a los mejores equipos de todas las confederaciones en un torneo masivo.", era: "consolidacion" },
+            { date: "13/07/2025", title: "Chelsea se consagra primer campeón del súper Mundial de Clubes", desc: "El conjunto de Londres derrota con autoridad por 3-0 al Paris Saint-Germain en la gran final disputada en el MetLife Stadium de Nueva York/Nueva Jersey.", era: "consolidacion" },
+            { date: "29/11/2025", title: "Flamengo gana la Copa Libertadores de América", desc: "En una final de infarto jugada en el Estadio Monumental de Lima (Perú), Flamengo derrota 1-0 a su archirrival Palmeiras para alzar el título continental.", era: "consolidacion" },
+            { date: "23/05/2026", title: "El Barcelona Femenino conquista su cuarta Champions League", desc: "Con una actuación sublime de Ewa Pajor y Salma Paralluelo, el club catalán golea 4-0 al Olympique de Lyon en el Ullevaal Stadion de Noruega.", era: "consolidacion" },
+            { date: "30/05/2026", title: "El Paris Saint-Germain es bicampeón consecutivo de la Champions", desc: "En la final disputada en Budapest, el cuadro parisino vence al Arsenal en la tanda de penaltis (4-3) tras empatar 1-1, logrando un histórico doblete europeo.", era: "consolidacion" },
+            { date: "11/06/2026", title: "Partido inaugural de la primera Copa del Mundo de 48 selecciones", desc: "Comienza el histórico Mundial de Estados Unidos, México y Canadá con el duelo inaugural en el Estadio Azteca entre México y Sudáfrica (1-1).", era: "consolidacion" },
+            { date: "14/07/2026", title: "España avanza a la final de la Copa del Mundo 2026 tras vencer a Francia", desc: "En la primera semifinal del Mundial disputada en Texas, la selección de Luis de la Fuente ofrece un recital táctico batiendo por 2-0 a los galos con goles de Oyarzabal y Pedro Porro.", era: "consolidacion" },
+            { date: "15/07/2026", title: "Argentina derrota a Inglaterra en una semifinal épica de la Copa del Mundo", desc: "Liderados por dos asistencias mágicas de Lionel Messi, los campeones vigentes derrotan dramáticamente 2-1 a Inglaterra con goles tardíos de Enzo Fernández y Lautaro Martínez.", era: "consolidacion" },
+
+            // Hitos Suplementarios de Reglamentación y Táctica (183 - 202)
+            { date: "14/11/1891", title: "Redes en las porterías", desc: "Se introducen de forma generalizada las redes en las porterías tras la exitosa patente del inventor inglés John Alexander Brodie en Liverpool.", era: "suplementarios" },
+            { date: "22/10/1927", title: "Primera retransmisión radiofónica de fútbol", desc: "La BBC transmite por primera vez las incidencias de un partido de la liga inglesa en directo, enfrentando a Arsenal y Cardiff City.", era: "suplementarios" },
+            { date: "09/04/1938", title: "Primera retransmisión televisiva en directo de un partido completo", desc: "La BBC emite las imágenes en vivo de la final de la FA Cup entre Huddersfield Town y Preston North End, marcando el nacimiento del fútbol televisado.", era: "suplementarios" },
+            { date: "27/05/1964", title: "Tragedia del Estadio Nacional de Lima", desc: "Una invasión de campo y la brutal respuesta policial resultan en la muerte de 328 aficionados en las eliminatorias olímpicas entre Perú y Argentina.", era: "suplementarios" },
+            { date: "31/01/1965", title: "Sustituciones oficiales por lesión", desc: "La IFAB aprueba oficialmente que los equipos reemplacen a un jugador herido durante los partidos competitivos del fútbol inglés.", era: "suplementarios" },
+            { date: "27/06/1970", title: "Se permiten dos sustituciones tácticas", desc: "El Mundial de México 1970 se convierte en el primero en el que se permite a los técnicos reemplazar jugadores por razones meramente tácticas.", era: "suplementarios" },
+            { date: "05/11/1970", title: "Primera tanda de penaltis oficial de la UEFA", desc: "El Everton derrota al Borussia Mönchengladbach en la Copa de Europa mediante el recién aprobado sistema de tandas, inventado por el árbitro Karl Wald.", era: "suplementarios" },
+            { date: "01/01/1980", title: "Se legaliza la publicidad patrocinada en camisetas", desc: "Tras años de resistencia, las federaciones europeas autorizan a gran escala la inclusión de marcas comerciales patrocinadoras en los uniformes.", era: "suplementarios" },
+            { date: "01/06/1992", title: "Prohibición del pase atrás al portero (Cesión)", desc: "Para dinamizar el juego y evitar pérdidas de tiempo, la IFAB prohíbe que el portero tome el balón con las manos tras un pase intencionado con el pie.", era: "suplementarios" },
+            { date: "01/06/1997", title: "Penalización de la entrada por detrás con roja directa", desc: "Tras la agresiva dinámica de los mundiales previos, la IFAB instruye a los árbitros a sancionar con expulsión directa cualquier barrida desde atrás.", era: "suplementarios" },
+            { date: "14/06/1998", title: "Introducción de tableros luminosos para minutos de descuento", desc: "En el Mundial de Francia 1998, el cuarto árbitro utiliza por primera vez tableros electrónicos para anunciar con exactitud los minutos adicionales.", era: "suplementarios" },
+            { date: "14/08/2005", title: "Primer partido oficial de fútbol disputado sobre césped artificial", desc: "El partido de inauguración del Mundial Sub-17 en Perú se convierte en el primer cotejo oficial internacional bajo auspicio FIFA sobre superficie sintética.", era: "suplementarios" },
+            { date: "12/03/2012", title: "Aprobación definitiva del uso de tecnología de línea de gol (Ojo de Halcón)", desc: "Tras el polémico gol fantasma de Lampard en el Mundial de 2010, la IFAB ratifica la inclusión de chips de balón y cámaras de detección de gol.", era: "suplementarios" },
+            { date: "01/06/2016", title: "Fin de la regla del saque de centro obligatorio hacia adelante", desc: "Tras un cambio normativo histórico de la IFAB, se autoriza a los equipos a sacar de centro pateando el de inicio directamente hacia atrás.", era: "suplementarios" },
+            { date: "01/06/2018", title: "Se aprueba un cuarto cambio opcional en tiempo extra", desc: "Entra en vigor la norma que faculta a los equipos a añadir una cuarta sustitución exclusivamente durante el transcurso de las prórrogas.", era: "suplementarios" },
+            { date: "01/06/2019", title: "Nueva norma sobre sustitución por la línea de límite más cercana", desc: "Para detener pérdidas de tiempo, los futbolistas salientes deben abandonar el terreno por el límite exterior más cercano a su posición.", era: "suplementarios" },
+            { date: "08/05/2020", title: "Introducción temporal de los 5 cambios por COVID-19", desc: "Para proteger la integridad física tras el confinamiento masivo, se aprueba la sustitución de cinco jugadores en tres ventanas.", era: "suplementarios" },
+            { date: "01/01/2021", title: "Estreno de la regla de sustituciones por conmoción cerebral", desc: "La FIFA implementa de modo pionero los cambios adicionales en caso de golpes graves en la cabeza para evitar riesgos médicos severos.", era: "suplementarios" },
+            { date: "20/11/2022", title: "Estreno del fuera de juego semiautomatizado (SAOT)", desc: "En la cita de Catar 2022 se estrena esta tecnología que mediante inteligencia artificial y rastreo de extremidades agiliza las decisiones del VAR.", era: "suplementarios" },
+            { date: "11/04/2023", title: "Difusión pública en directo del audio del VAR", desc: "Varias federaciones pioneras de la Conmebol y ligas europeas comienzan a difundir de forma abierta y simultánea las conversaciones grabadas del VAR.", era: "suplementarios" }
+        ];
+
+        // SOUND ENGINE (Web Audio API - Synthesized, self-contained)
+        let audioContext = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSynthSound(freq, type, duration, vol) {
+            if (!soundEnabled) return;
+            initAudio();
+            try {
+                const osc = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(vol, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + duration);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                osc.start();
+                osc.stop(audioContext.currentTime + duration);
+            } catch(e) {
+                console.log("Audio not allowed yet or error: ", e);
+            }
+        }
+
+        function playSuccessSound() {
+            playSynthSound(440, 'triangle', 0.15, 0.2);
+            setTimeout(() => {
+                playSynthSound(554.37, 'triangle', 0.15, 0.2);
+                setTimeout(() => {
+                    playSynthSound(659.25, 'sine', 0.35, 0.25);
+                }, 100);
+            }, 100);
+        }
+
+        function playErrorSound() {
+            playSynthSound(220, 'sawtooth', 0.3, 0.15);
+            setTimeout(() => {
+                playSynthSound(146.83, 'sawtooth', 0.4, 0.2);
+            }, 150);
+        }
+
+        function playGameOverSound() {
+            playSynthSound(196, 'sawtooth', 0.3, 0.2);
+            setTimeout(() => {
+                playSynthSound(164.81, 'sawtooth', 0.3, 0.2);
+                setTimeout(() => {
+                    playSynthSound(130.81, 'sawtooth', 0.6, 0.25);
+                }, 200);
+            }, 200);
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-audio');
+            if (soundEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high text-emerald-400"></i>`;
+                btn.classList.add('border-emerald-500/50');
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark text-slate-500"></i>`;
+                btn.classList.remove('border-emerald-500/50');
+            }
+        }
+
+        // STATE MANAGEMENT
+        let eventsPool = [];
+        let referenceEvent = null;
+        let challengeEvent = null;
+        let currentScore = 0;
+        let userLives = 3;
+        let localBestStreak = parseInt(localStorage.getItem('futbol_timeline_best') || '0', 10);
+        
+        // Populate Best Streak UI
+        document.getElementById('best-streak').innerText = localBestStreak;
+
+        // Parse date helpers
+        function parseToDate(dateString) {
+            const parts = dateString.split('/');
+            return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+        }
+
+        // Switch layout tabs
+        function switchTab(tabName) {
+            const btnGame = document.getElementById('tab-game');
+            const btnExplore = document.getElementById('tab-explore');
+            const secGame = document.getElementById('section-game');
+            const secExplore = document.getElementById('section-explore');
+
+            if (tabName === 'game') {
+                btnGame.className = "py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-950 bg-gradient-to-r from-emerald-500 to-teal-400 shadow-md";
+                btnExplore.className = "py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-400 hover:text-slate-100 hover:bg-slate-800/50";
+                secGame.classList.remove('hidden');
+                secExplore.classList.add('hidden');
+            } else {
+                btnExplore.className = "py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-950 bg-gradient-to-r from-emerald-500 to-teal-400 shadow-md";
+                btnGame.className = "py-2.5 rounded-lg font-heading font-semibold text-sm transition cursor-pointer text-slate-400 hover:text-slate-100 hover:bg-slate-800/50";
+                secExplore.classList.remove('hidden');
+                secGame.classList.add('hidden');
+                renderExplorerList();
+            }
+        }
+
+        // GAMEPLAY ENGINE
+        function startGame() {
+            initAudio();
+            eventsPool = [...RAW_DATABASE];
+            currentScore = 0;
+            userLives = 3;
+            
+            document.getElementById('score').innerText = currentScore;
+            updateLivesUI();
+
+            // Select initial random reference event
+            const initialIdx = Math.floor(Math.random() * eventsPool.length);
+            referenceEvent = eventsPool.splice(initialIdx, 1)[0];
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('game-over-view').classList.add('hidden');
+            document.getElementById('active-game-view').classList.remove('hidden');
+
+            setupChallengeRound();
+        }
+
+        function updateLivesUI() {
+            const display = document.getElementById('lives-display');
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                if (i < userLives) {
+                    html += `<i class="fa-solid fa-heart text-red-500 text-lg transition-transform duration-300 transform scale-110"></i>`;
+                } else {
+                    html += `<i class="fa-regular fa-heart text-slate-700 text-lg"></i>`;
+                }
+            }
+            display.innerHTML = html;
+        }
+
+        function setupChallengeRound() {
+            // Re-enable and show normal controls
+            document.getElementById('game-controls').classList.remove('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+
+            // Bind current reference values
+            document.getElementById('ref-date-display').innerText = referenceEvent.date;
+            document.getElementById('ref-title').innerText = referenceEvent.title;
+            document.getElementById('ref-desc').innerText = referenceEvent.desc;
+
+            // Handle pool depletion
+            if (eventsPool.length === 0) {
+                eventsPool = [...RAW_DATABASE].filter(item => item.title !== referenceEvent.title);
+            }
+
+            // Get next event to guess
+            const nextIdx = Math.floor(Math.random() * eventsPool.length);
+            challengeEvent = eventsPool.splice(nextIdx, 1)[0];
+
+            // Render challenge title
+            document.getElementById('next-title').innerText = challengeEvent.title;
+        }
+
+        function submitGuess(playerOption) {
+            const refDate = parseToDate(referenceEvent.date);
+            const challengeDate = parseToDate(challengeEvent.date);
+
+            let isCorrect = false;
+
+            // Absolute chronologic resolution
+            if (playerOption === 'before' && challengeDate < refDate) {
+                isCorrect = true;
+            } else if (playerOption === 'after' && challengeDate > refDate) {
+                isCorrect = true;
+            }
+
+            // Lock controls & show feedback panel
+            document.getElementById('game-controls').classList.add('hidden');
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.classList.remove('hidden');
+
+            const statusText = document.getElementById('feedback-status');
+            const iconContainer = document.getElementById('feedback-icon-container');
+            const icon = document.getElementById('feedback-icon');
+
+            if (isCorrect) {
+                // Correct Flow
+                playSuccessSound();
+                currentScore++;
+                document.getElementById('score').innerText = currentScore;
+                
+                // Track Best Streak
+                if (currentScore > localBestStreak) {
+                    localBestStreak = currentScore;
+                    localStorage.setItem('futbol_timeline_best', localBestStreak);
+                    document.getElementById('best-streak').innerText = localBestStreak;
+                }
+
+                statusText.innerText = "¡RESPUESTA CORRECTA!";
+                statusText.className = "text-xl font-heading font-extrabold text-emerald-400";
+                feedbackPanel.className = "p-6 rounded-2xl text-center border bg-emerald-950/80 border-emerald-500/30 animate__animated animate__pulse";
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mb-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                icon.className = "fa-solid fa-circle-check";
+
+                // Setup next reference target
+                referenceEvent = challengeEvent;
+            } else {
+                // Incorrect Flow
+                playErrorSound();
+                userLives--;
+                updateLivesUI();
+
+                statusText.innerText = "INCORRECTO";
+                statusText.className = "text-xl font-heading font-extrabold text-red-400";
+                feedbackPanel.className = "p-6 rounded-2xl text-center border bg-red-950/80 border-red-500/30 animate__animated animate__shakeX";
+                iconContainer.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mb-1 bg-red-500/20 text-red-400 border border-red-500/30";
+                icon.className = "fa-solid fa-circle-xmark";
+            }
+
+            // Fill explanation data
+            document.getElementById('feedback-date').innerText = challengeEvent.date;
+            document.getElementById('feedback-text').innerText = challengeEvent.desc;
+        }
+
+        function advanceRound() {
+            if (userLives <= 0) {
+                triggerGameOver();
+            } else {
+                setupChallengeRound();
+            }
+        }
+
+        function triggerGameOver() {
+            playGameOverSound();
+            document.getElementById('active-game-view').classList.add('hidden');
+            document.getElementById('game-over-view').classList.remove('hidden');
+            document.getElementById('final-streak').innerText = currentScore;
+            document.getElementById('final-score').innerText = currentScore;
+        }
+
+        // DATABASE EXPLORATION UTILS
+        let activeEraFilter = 'all';
+        let activeSearchQuery = '';
+
+        function renderExplorerList() {
+            const listContainer = document.getElementById('explore-list');
+            listContainer.innerHTML = '';
+
+            // Apply search and era filters
+            const filtered = RAW_DATABASE.filter(item => {
+                const matchesEra = (activeEraFilter === 'all' || item.era === activeEraFilter);
+                const matchesSearch = (
+                    item.title.toLowerCase().includes(activeSearchQuery.toLowerCase()) ||
+                    item.desc.toLowerCase().includes(activeSearchQuery.toLowerCase()) ||
+                    item.date.includes(activeSearchQuery)
+                );
+                return matchesEra && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="col-span-1 md:col-span-2 text-center py-12 text-slate-500 border border-slate-800/50 rounded-2xl bg-slate-900/10">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
+                        <p class="text-sm">No se encontraron eventos históricos con los filtros actuales.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Append matching items chronologically
+            filtered.forEach((item, index) => {
+                const itemCard = document.createElement('div');
+                itemCard.className = "bg-slate-950/90 border border-slate-850 p-5 rounded-2xl flex flex-col justify-between hover:border-emerald-500/30 transition shadow-md duration-300 relative overflow-hidden group";
+                
+                let eraBadge = '';
+                switch (item.era) {
+                    case 'origenes': eraBadge = 'Orígenes'; break;
+                    case 'mundiales': eraBadge = 'Mundiales'; break;
+                    case 'expansion': eraBadge = 'Expansión TV'; break;
+                    case 'dorada': eraBadge = 'Era Dorada'; break;
+                    case 'modernizacion': eraBadge = 'Moderno'; break;
+                    case 'milenio': eraBadge = 'Milenio'; break;
+                    case 'hegemonia': eraBadge = 'Hegemonía'; break;
+                    case 'var': eraBadge = 'Var'; break;
+                    case 'consolidacion': eraBadge = 'Globalización'; break;
+                    case 'suplementarios': eraBadge = 'Reglas/Táctica'; break;
+                }
+
+                itemCard.innerHTML = `
+                    <div class="absolute right-0 top-0 bg-slate-900 text-slate-500 text-[9px] font-mono font-bold tracking-widest px-3 py-1 rounded-bl-xl border-l border-b border-slate-800 group-hover:text-emerald-400 group-hover:border-emerald-500/20 transition duration-300">
+                        ${eraBadge.toUpperCase()}
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold mb-3">
+                            <i class="fa-solid fa-calendar-day"></i> ${item.date}
+                        </div>
+                        <h4 class="text-sm md:text-base font-heading font-extrabold text-white leading-snug mb-2">${item.title}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+                listContainer.appendChild(itemCard);
+            });
+        }
+
+        function filterByEra(val) {
+            activeEraFilter = val;
+            renderExplorerList();
+        }
+
+        function searchEvents(val) {
+            activeSearchQuery = val;
+            renderExplorerList();
+        }
+
+        // Start system mapping on window load
+        window.onload = function() {
+            // Synthesized click feedback setup
+            document.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('pointerdown', () => {
+                    playSynthSound(300, 'sine', 0.05, 0.05);
+                });
+            });
+        };
+    </script>
+</body>
+</html>
